@@ -1,0 +1,27 @@
+from langchain_ollama.llms import OllamaLLM
+from langchain_core.prompts import ChatPromptTemplate
+from vector import retriever
+
+model = OllamaLLM(model="gemma3:1b")
+
+template = """
+You are an expert in answering questions about a pizza restaurant
+
+Here are some relevant reviews: {reviews}
+
+Here is the question to answer: {question}
+"""
+
+prompt = ChatPromptTemplate.from_template(template)
+chain = prompt | model
+
+while True:
+    print("--------------------")
+    question = input("Ask your question ( q to exit ): ")
+    print("\n\n")
+    if question == 'q':
+        break
+
+    reviews = retriever.invoke(question)
+    result = chain.invoke({"reviews": reviews, "question": "What is the best pizze place in town?"})
+    print(result)
